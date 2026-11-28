@@ -1,10 +1,10 @@
 # Jobflow
 
-Jobflow is a full-stack app for keeping a job search organized in one place.
+I built Jobflow to keep my job search details in one place.
 
-Instead of spreading everything across notes, spreadsheets, and saved links, the app lets you keep track of applications, recruiter outreach, statuses, follow-up dates, and personal notes from one dashboard.
+It tracks applications, recruiter details, status, follow-up dates, and notes.
 
-## What it does
+## Features
 
 - add a job application with company, role, link, applied date, status, and notes
 - save recruiter and outreach details on the same record
@@ -18,9 +18,7 @@ Instead of spreading everything across notes, spreadsheets, and saved links, the
 
 ## Current state
 
-The main workflow is working end to end.
-
-You can run the app locally, create records, update them, delete them, and keep the list saved through the backend. It is usable now, but it is still an early version. There is no authentication yet, no real database, and no test coverage.
+You can add, edit, and delete applications, and the backend saves them to a local JSON file. This is still an early version: there is no login or database yet. The current tests cover CSV export.
 
 ## Stack
 
@@ -53,11 +51,11 @@ Main fields:
 - next step and follow-up date
 - notes
 
-The backend currently stores records in a local JSON file. The API layer is kept separate from the storage helper so the project can move to MongoDB later without rewriting the React components.
+The backend stores records in a local JSON file. I kept the API and storage code separate so I can change how data is stored later.
 
 ## Running locally
 
-From the project root:
+From the project folder, run:
 
 ```bash
 npm install
@@ -83,7 +81,7 @@ If you deploy the frontend and backend separately, add a `client/.env` file with
 VITE_API_URL=https://your-api-url.com
 ```
 
-An example file is included at [client/.env.example](/Users/roeibaram/projects/jobflow/client/.env.example).
+Copy [`client/.env.example`](client/.env.example) to `client/.env` and add your API URL.
 
 ## API routes
 
@@ -93,8 +91,8 @@ An example file is included at [client/.env.example](/Users/roeibaram/projects/j
 - `PUT /api/applications/:id`
 - `DELETE /api/applications/:id`
 
-## Next improvements
+## Ideas for later
 
-- add authentication so each user has their own tracker
-- move storage from JSON to MongoDB
-- add basic tests around the API routes
+- Add login so each person has their own tracker.
+- Move the data from a JSON file to MongoDB.
+- Add tests for the API routes.
