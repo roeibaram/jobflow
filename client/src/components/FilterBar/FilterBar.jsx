@@ -5,7 +5,7 @@ export function FilterBar({
   searchQuery,
   sortMode,
   statusFilter,
-  hasSearchOrFilter,
+  hasActiveView,
   onClearFilters,
   onSearchChange,
   onSortChange,
@@ -14,7 +14,10 @@ export function FilterBar({
 }) {
   const activeFilterLabels = [
     statusFilter !== 'All' ? `Status: ${statusFilter}` : null,
-    searchQuery.trim() ? `Search: ${searchQuery.trim()}` : null
+    searchQuery.trim() ? `Search: ${searchQuery.trim()}` : null,
+    sortMode !== 'recent'
+      ? `Sort: ${applicationSortOptions.find((option) => option.value === sortMode)?.label ?? sortMode}`
+      : null
   ].filter(Boolean)
 
   return (
@@ -74,11 +77,11 @@ export function FilterBar({
         </ul>
       ) : null}
 
-      {hasSearchOrFilter ? (
+      {hasActiveView ? (
         <div className="filter-bar__actions">
-          <p className="filter-bar__active-copy">Showing a filtered view.</p>
+          <p className="filter-bar__active-copy">Showing a customized view.</p>
           <button className="filter-bar__clear-button" type="button" onClick={onClearFilters}>
-            Clear search and filters
+            Reset view
           </button>
         </div>
       ) : null}

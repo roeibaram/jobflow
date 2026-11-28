@@ -95,6 +95,7 @@ function App() {
   function handleClearFilters() {
     setSearchQuery('')
     setStatusFilter('All')
+    setSortMode('recent')
   }
 
   function handleExportApplications() {
@@ -114,7 +115,9 @@ function App() {
 
   const stats = useMemo(() => getApplicationStats(applications), [applications])
   const reminders = useMemo(() => getReminderItems(applications), [applications])
-  const hasSearchOrFilter = statusFilter !== 'All' || Boolean(searchQuery.trim())
+  const hasActiveView = statusFilter !== 'All'
+    || Boolean(searchQuery.trim())
+    || sortMode !== 'recent'
 
   return (
     <div className="app">
@@ -135,7 +138,7 @@ function App() {
               searchQuery={searchQuery}
               sortMode={sortMode}
               statusFilter={statusFilter}
-              hasSearchOrFilter={hasSearchOrFilter}
+              hasActiveView={hasActiveView}
               onClearFilters={handleClearFilters}
               onSearchChange={setSearchQuery}
               onSortChange={setSortMode}
@@ -150,7 +153,7 @@ function App() {
             ) : (
               <ApplicationList
                 applications={visibleApplications}
-                hasSearchOrFilter={hasSearchOrFilter}
+                hasActiveView={hasActiveView}
                 onClearFilters={handleClearFilters}
                 onEdit={handleEditApplication}
                 onDelete={handleDeleteApplication}
