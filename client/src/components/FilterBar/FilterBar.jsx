@@ -6,10 +6,12 @@ export function FilterBar({
   sortMode,
   statusFilter,
   hasActiveView,
+  viewMode,
   onClearFilters,
   onSearchChange,
   onSortChange,
   onStatusChange,
+  onViewModeChange,
   resultCount
 }) {
   const activeFilterLabels = [
@@ -53,6 +55,25 @@ export function FilterBar({
             </select>
           </label>
         </div>
+      </div>
+
+      <div className="filter-bar__view-toggle" role="group" aria-label="Application layout">
+        <button
+          aria-pressed={viewMode === 'list'}
+          className={viewMode === 'list' ? 'filter-bar__view-button filter-bar__view-button--active' : 'filter-bar__view-button'}
+          onClick={() => onViewModeChange('list')}
+          type="button"
+        >
+          List
+        </button>
+        <button
+          aria-pressed={viewMode === 'board'}
+          className={viewMode === 'board' ? 'filter-bar__view-button filter-bar__view-button--active' : 'filter-bar__view-button'}
+          onClick={() => onViewModeChange('board')}
+          type="button"
+        >
+          Pipeline board
+        </button>
       </div>
 
       <div className="filter-bar__chips" role="group" aria-label="Filter by status">

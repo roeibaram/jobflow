@@ -4,9 +4,10 @@ import { ApplicationForm } from './components/ApplicationForm/ApplicationForm'
 import { ApplicationList } from './components/ApplicationList/ApplicationList'
 import { DashboardHeader } from './components/DashboardHeader/DashboardHeader'
 import { FilterBar } from './components/FilterBar/FilterBar'
+import { PipelineBoard } from './components/PipelineBoard/PipelineBoard'
 import { ReminderPanel } from './components/ReminderPanel/ReminderPanel'
 import { StatsBar } from './components/StatsBar/StatsBar'
-import { getApplicationStats, getFilteredApplications, getReminderItems } from './utils/application'
+import { buildSubmissionPayload, getApplicationStats, getFilteredApplications, getReminderItems } from './utils/application'
 import { downloadApplicationsCsv } from './utils/exportApplications'
 import './App.css'
 
@@ -15,7 +16,9 @@ function App() {
   const [statusFilter, setStatusFilter] = useState('All')
   const [searchQuery, setSearchQuery] = useState('')
   const [sortMode, setSortMode] = useState('recent')
+  const [viewMode, setViewMode] = useState('list')
   const [editingApplication, setEditingApplication] = useState(null)
+  const [updatingApplicationId, setUpdatingApplicationId] = useState(null)
   const [loading, setLoading] = useState(true)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
@@ -83,6 +86,33 @@ function App() {
     }
   }
 
+  async function handleStatusChange(application, status) {
+    if (updatingApplicationId || editingApplication?.id === application.id) {
+      return
+    }
+
+    setUpdatingApplicationId(application.id)
+    setErrorMessage('')
+
+    try {
+      await updateApplication(
+        application.id,
+        buildSubmissionPayload({ ...application, status })
+      )
+
+      const updatedAt = new Date().toISOString()
+      setApplications((currentApplications) => currentApplications.map((currentApplication) => (
+        currentApplication.id === application.id
+          ? { ...currentApplication, status, updatedAt }
+          : currentApplication
+      )))
+    } catch (error) {
+      setErrorMessage(error.message || 'Unable to update this application status right now.')
+    } finally {
+      setUpdatingApplicationId(null)
+    }
+  }
+
   function handleEditApplication(application) {
     setEditingApplication(application)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -139,10 +169,12 @@ function App() {
               sortMode={sortMode}
               statusFilter={statusFilter}
               hasActiveView={hasActiveView}
+              viewMode={viewMode}
               onClearFilters={handleClearFilters}
               onSearchChange={setSearchQuery}
               onSortChange={setSortMode}
               onStatusChange={setStatusFilter}
+              onViewModeChange={setViewMode}
               resultCount={visibleApplications.length}
             />
 
@@ -151,13 +183,24 @@ function App() {
             {loading ? (
               <div className="app__loading">Loading Jobflow...</div>
             ) : (
-              <ApplicationList
-                applications={visibleApplications}
-                hasActiveView={hasActiveView}
-                onClearFilters={handleClearFilters}
-                onEdit={handleEditApplication}
-                onDelete={handleDeleteApplication}
-              />
+              viewMode === 'board' ? (
+                <PipelineBoard
+                  applications={visibleApplications}
+                  editingApplicationId={editingApplication?.id}
+                  onDelete={handleDeleteApplication}
+                  onEdit={handleEditApplication}
+                  onStatusChange={handleStatusChange}
+                  updatingApplicationId={updatingApplicationId}
+                />
+              ) : (
+                <ApplicationList
+                  applications={visibleApplications}
+                  hasActiveView={hasActiveView}
+                  onClearFilters={handleClearFilters}
+                  onEdit={handleEditApplication}
+                  onDelete={handleDeleteApplication}
+                />
+              )
             )}
           </main>
 

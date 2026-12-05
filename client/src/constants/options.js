@@ -1,4 +1,5 @@
 export const statusFilterOptions = ['All', 'Applied', 'Interviewing', 'Rejected', 'Offer', 'Saved']
+export const applicationPipelineStatuses = ['Saved', 'Applied', 'Interviewing', 'Offer', 'Rejected']
 
 export const applicationSortOptions = [
   { value: 'recent', label: 'Newest applied' },
